@@ -1,0 +1,124 @@
+.hero {
+  --art-height: clamp(270px, 82vw, 420px);
+  --position: 88% 50%;
+  position: relative;
+  isolation: isolate;
+  padding-top: calc(var(--art-height) * .67);
+  margin-bottom: 15px;
+}
+.hero.interstellar { --position: 86% 32%; }
+.hero.batman { --position: 44% 34%; }
+.hero.bear { --position: 52% 32%; }
+.scene, .hero::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: var(--art-height);
+  object-fit: cover;
+  object-position: var(--position);
+  z-index: -2;
+}
+.hero::after {
+  content: '';
+  z-index: -1;
+  background: linear-gradient(transparent 28%, #0a0a0c40 50%, #0a0a0cbe 70%, var(--bg) 100%);
+}
+.hero h1 {
+  font: 400 clamp(38px, 11vw, 64px)/1.12 var(--display);
+  text-transform: uppercase;
+  letter-spacing: .005em;
+  text-shadow: 0 2px 12px #0003;
+}
+.hero .meta {
+  margin-block: 10px;
+  font-size: clamp(12px, 3.07vw, 15px);
+}
+.hero .meta .genre { display: none; }
+.hero p {
+  max-width: 36em;
+  color: #f0eff0;
+  font-size: clamp(14px, 3.7vw, 17px);
+  line-height: 1.46;
+  text-wrap: pretty;
+  min-height: 4.38em;
+}
+.hero .actions { margin-top: 18px; }
+.controls, .indicators {
+  display: flex;
+  align-items: center;
+}
+.controls { gap: 10px; margin-top: 16px; }
+.controls > button, .circle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid #ffffffe0;
+  border-radius: 50%;
+  background: #0a0a0c40;
+}
+.indicators { margin-right: auto; margin-left: -4px; }
+.indicators button {
+  display: grid;
+  align-items: center;
+  height: 44px;
+  padding: 0 4px;
+}
+.indicators button::before {
+  content: '';
+  background: #ffffff5c;
+  width: 24px;
+  height: 5px;
+  border-radius: 8px;
+}
+.indicators button[aria-current=true]::before { background: var(--gold); width: 40px; }
+@media (hover: hover) {
+  .controls > button:hover, .circle:enabled:hover { background: #ffffff32; }
+  .indicators button:not([aria-current=true]):hover::before { background: white; }
+}
+@media (380px <= width < 600px), (min-width: 860px) {
+  .hero .meta .genre { display: inline-flex; }
+  .hero .meta { gap: 10px; }
+}
+@media (380px <= width < 480px) {
+  .hero.bear .meta .genre { display: none; }
+}
+@media (min-width: 600px) {
+  .hero {
+    --art-height: 100%;
+    padding-block: clamp(76px, 6.3vw, 119px) clamp(22px, 2.25vw, 44px);
+    margin-bottom: 0;
+  }
+  .hero::after {
+    background:
+      linear-gradient(90deg, #0a0a0ceb, #0a0a0cba 36%, transparent 76%),
+      linear-gradient(transparent 65%, var(--bg) 100%);
+  }
+  .hero .scene { object-position: 72% 38%; }
+  .hero.interstellar .scene { object-position: 76% 31%; }
+  .hero:is(.batman,.bear) .scene {
+    left: auto;
+    width: 74%;
+    object-position: center 38%;
+    mask-image: linear-gradient(90deg, transparent, black 36%);
+  }
+  .hero h1 { font-size: clamp(49px, 5.65vw, 105px); }
+  .hero p {
+    font-size: clamp(15px, 1.32vw, 21px);
+    max-width: min(51%, 26em);
+    line-height: 1.48;
+    min-height: 4.44em;
+  }
+  .hero .meta { margin-block: 15px; font-size: clamp(14px, 1.11vw, 18px); }
+  .hero .actions { margin-top: clamp(21px, 1.8vw, 35px); }
+  .controls { gap: 16px; margin-top: clamp(17px, 1.6vw, 32px); }
+}
+@media (min-width: 1000px) {
+  .hero .meta { gap: 16px; }
+  .indicators button { padding: 0 5px; }
+  .indicators button::before { width: 29px; height: 6px; }
+  .indicators button[aria-current=true]::before { width: 47px; }
+}
+@media (min-width: 1800px) {
+  .hero .scene { object-position: center 39%; }
+}

@@ -1,80 +1,91 @@
-import { NavLink } from 'react-router-dom';
-import Burgor from './Burgor';
-import Logo from './Logo';
-import MenuItems from './MenuItems';
-import VerticalNavItem from './VerticalNavItem';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, useNavigate, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, Bookmark, Compass, Film, Search, Tv, X } from 'lucide-react';
+import styles from './Header.module.css';
 
-const menuList = [
-  {
-    title: 'watchlist',
-    callBack: undefined,
-  },
-];
-const menuListIcons = [
-  'bi bi-info-circle-fill',
-  'bi bi-telephone-fill',
-  'bi bi-info-square-fill',
+const links = [
+  { to: '/Home', label: 'Discover', Icon: Compass },
+  { to: '/movies', label: 'Movies', Icon: Film },
+  { to: '/series', label: 'TV Series', Icon: Tv },
+  { to: '/watchlist', label: 'Watchlist', Icon: Bookmark },
 ];
 
 function Menu() {
-  const [isOpenVerticalMenu, setIsOpenVerticalMenu] = useState(false);
+  const [params] = useSearchParams();
+  const [query, setQuery] = useState(params.get('query') || '');
+  const [open, setOpen] = useState(false);
+  const input = useRef(null);
+  const opener = useRef(null);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    function onKey(event) {
+      if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey ||
+        event.target.closest('input, textarea, select, [contenteditable]')) return;
+      event.preventDefault();
+      if (open) input.current.select();
+      else setOpen(true);
+    }
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open]);
+
+  useEffect(() => {
+    if (open) input.current.select();
+  }, [open]);
+
+  function close() {
+    setOpen(false);
+    input.current.blur();
+    requestAnimationFrame(() => opener.current?.focus());
+  }
+
+  function submit(event) {
+    event.preventDefault();
+    if (query.trim()) navigate('/Home?' + new URLSearchParams({ query: query.trim() }));
+  }
 
   return (
-    <nav className="max-w-7xl mx-auto flex justify-between items-center py-5 px-3 relative">
-      <Logo />
-      <Burgor onClick={() => setIsOpenVerticalMenu(true)} />
-      <ul className="hidden sm:flex sm:items-center sm:gap-x-5 text-base">
-        {menuList.map((item, index) => {
-          return <MenuItems key={index} item={item} />;
-        })}
-        <a
-          href="https://t.me/AminAP9"
-          className="text-base bg-[#da47c2c2] text-white rounded-3xl p-2">
-          @AminAP9
-        </a>
-      </ul>
-
-      <ul
-        className={`transition-all flex flex-col items-center justify-center w-10/12 fixed bg-violet-500  text-white z-[99] font-bold rounded-xl overflow-hidden text-xl right-0 ${
-          isOpenVerticalMenu
-            ? 'translate-x-0 top-1/4 left-[9%]'
-            : 'translate-x-[100%] top-1/4'
-        }`}>
-        <li className="w-full">
-          <NavLink
-            to="/home"
-            className="border-b py-5 flex gap-x-4 w-full justify-center">
-            <i className="bi bi-house-fill"></i>
-            Home
-          </NavLink>
-        </li>
-
-        {menuList.map((item, index) => {
-          return (
-            <VerticalNavItem
-              key={item.title}
-              item={item}
-              menuListIcons={menuListIcons[index]}
-            />
-          );
-        })}
-        <li className="w-full">
-          <a
-            href="https://t.me/AminAP9"
-            className="py-5 flex gap-x-4 justify-center">
-            <i className="bi bi-telegram"></i>
-            AminAP9
-          </a>
-        </li>
-      </ul>
-
-      <div
-        onClick={() => setIsOpenVerticalMenu(false)}
-        className={`transition-all w-full h-full bg-black/50 fixed top-0 left-0 z-40 ${
-          isOpenVerticalMenu ? 'visible opacity-100' : 'invisible opacity-0'
-        }`}></div>
-    </nav>
+    <header className={styles.header}>
+      <div className={'wrap ' + styles.bar} data-search={open}>
+        <Link to="/Home" className={styles.logo} aria-label="AminMovie home">
+          <span>aminmovie<span>.</span></span>
+        </Link>
+        <nav className={styles.nav} aria-label="Main">
+          {links.map(({ to, label, Icon }) => (
+            <NavLink key={to} to={to}>
+              <Icon />{label}
+            </NavLink>
+          ))}
+        </nav>
+        <button ref={opener} className={styles.opener} aria-label="Open search"
+          aria-expanded={open} aria-controls="search" onClick={() => setOpen(true)}>
+          <Search />
+        </button>
+        <form id="search" className={styles.search} role="search" onSubmit={submit}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') {
+              event.preventDefault();
+              close();
+            }
+          }}>
+          <button type="button" aria-label="Close search" className={styles.close} onClick={close}>
+            <ArrowLeft />
+          </button>
+          <input type="search" ref={input} value={query} onChange={(e) => setQuery(e.target.value)}
+            aria-label="Search movies and series" aria-keyshortcuts="/" placeholder="Search movies, series..."
+            maxLength={120} enterKeyHint="search" autoComplete="off" />
+          {query && (
+            <button type="button" aria-label="Clear search" onClick={() => {
+              setQuery('');
+              input.current.focus();
+            }}><X size={18} /></button>
+          )}
+          <button aria-label="Search" disabled={!query.trim()}><Search /></button>
+          {!query && <kbd aria-hidden="true">/</kbd>}
+        </form>
+      </div>
+    </header>
   );
 }
 

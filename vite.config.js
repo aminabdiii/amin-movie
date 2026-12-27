@@ -1,17 +1,22 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
-import eslint from 'vite-plugin-eslint';
+import movies from './api/movies.js';
 
-// https://vitejs.dev/config/
-export default defineConfig({
-  plugins: [react(), eslint()],
-  eslintOptions: {
-    rules: {
-      'no-unused-vars': 'warn',
-      'react/prop-types': 'off',
-    },
-  },
-  build: {
-    outDir: 'build',
-  },
+export default defineConfig(({ mode }) => {
+  const { OMDB_API_KEY } = loadEnv(mode, process.cwd(), 'OMDB_');
+
+  function attachApi(server) {
+    server.middlewares.use('/api/movies', (req, res) => movies(req, res, OMDB_API_KEY));
+  }
+
+  return {
+    plugins: [
+      react(),
+      {
+        name: 'movie-api',
+        configureServer: attachApi,
+        configurePreviewServer: attachApi,
+      },
+    ],
+  };
 });

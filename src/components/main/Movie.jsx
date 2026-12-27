@@ -1,36 +1,76 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { Film, Star } from 'lucide-react';
+import { SaveButton } from '../Watchlist';
+import { duration } from '../../movies';
+
+export function Poster({ movie, eager = false }) {
+  const [failed, setFailed] = useState(false);
+  const image = movie.Poster;
+  return (
+    <div className="poster">
+      {!failed && image && image !== 'N/A'
+        ? <img src={image} alt="" loading={eager ? 'eager' : 'lazy'} onError={() => setFailed(true)} />
+        : <span className="placeholder"><Film />Poster unavailable</span>}
+    </div>
+  );
+}
+
+function Rating({ value }) {
+  if (!Number(value)) return null;
+  return <span className="rating"><Star fill="currentColor" aria-label="IMDb rating" />{value}</span>;
+}
+
+export function Metadata({ movie }) {
+  const runtime = duration(movie);
+  return (
+    <div className="meta">
+      <Rating value={movie.imdbRating} />
+      <span>{movie.Year}</span>
+      {runtime && <span className="separated runtime">{runtime}</span>}
+      {movie.Rated && movie.Rated !== 'N/A' && <span className="certificate">{movie.Rated}</span>}
+      {movie.Genre && movie.Genre !== 'N/A' && (
+        <span className="separated genre">{movie.Genre.split(', ').slice(0, 2).join(', ')}</span>
+      )}
+    </div>
+  );
+}
+
+// The browser may restore scroll while the results are still loading.
+let lastCard;
 
 function Movie({ movie }) {
-  const { Title: title, Type: type, Poster: poster, imdbID } = movie;
-  return (
-    <Link to={`/MovieDetails?id=${imdbID}`} className='flex justify-center'>
-      <div className="w-full rounded-lg overflow-hidden transition-all relative flex justify-center group cursor-pointer max-vxs:w-10/12">
-        <img
-          src={poster}
-          alt={title.slice(0, 18) + '...'}
-          className="w-full transition-all group-hover:grayscale h-[448.5px] max-500:h-[350px] max-xs:h-[270px] max-vxs:h-[380px] group-hover:scale-105"
-        />
-        <i
-          className={`bi bi-play-btn-fill transition-all invisible opacity-0 group-hover:visible group-hover:opacity-100 group-hover:block absolute inset-y-1/3 text-4xl ${
-            poster !== 'N/A' ? 'text-white' : 'text-black'
-          }`}></i>
+  const { key } = useLocation();
+  const link = useRef(null);
 
-        <div className="absolute bottom-6 transition-all text-white z-50 font-sans capitalize text-center leading-8 px-5">
-          <span
-            className={`text-2xl font-bold max-sm:text-xl max-xxs:text-lg max-vxs:text-2xl line-clamp-2 ${
-              poster !== 'N/A' ? 'text-white' : 'text-black'
-            }`}>
-            {title}
-          </span>
-          <div className="flex justify-center gap-x-2 w-full px-5 max-xxs:text-sm max-vxs:text-base">
-            <span>Type:</span>
-            <span>{type}</span>
-            <span>⭐</span>
-          </div>
+  useLayoutEffect(() => {
+    if (lastCard?.key !== key || lastCard.id !== movie.imdbID) return;
+    link.current.focus({ preventScroll: true });
+    window.scrollTo(0, lastCard.top);
+    lastCard = null;
+  }, [key, movie.imdbID]);
+
+  function remember(event) {
+    if (!event.metaKey && !event.ctrlKey && !event.shiftKey) {
+      lastCard = { key, id: movie.imdbID, top: window.scrollY };
+    }
+  }
+
+  return (
+    <article className="movie">
+      <Link ref={link} onClick={remember} to={'/MovieDetails?id=' + movie.imdbID} state={{ fromList: true }}>
+        <Poster movie={movie} />
+        <h3>{movie.Title}</h3>
+        <div className="byline">
+          {movie.Year}
+          <span aria-hidden="true">·</span>
+          {Number(movie.imdbRating)
+            ? <Rating value={movie.imdbRating} />
+            : <span>{movie.Type === 'series' ? 'TV Series' : movie.Type}</span>}
         </div>
-        <div className="w-full h-1/3 absolute bottom-0 bg-gradient-to-t from-black/80 via-black/60 to-transparent"></div>
-      </div>
-    </Link>
+      </Link>
+      <SaveButton movie={movie} compact />
+    </article>
   );
 }
 

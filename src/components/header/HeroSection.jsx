@@ -1,46 +1,62 @@
-import 'aos/dist/aos.css';
-import AOS from 'aos';
-import { useEffect } from 'react';
+import { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { findTitle } from '../../movies';
+import { SaveButton } from '../Watchlist';
+import { Metadata } from '../main/Movie';
+import './hero.css';
+
+const slides = [
+  { title: findTitle('tt15239678'), art: 'dune' },
+  { title: findTitle('tt0816692'), art: 'interstellar' },
+  { title: findTitle('tt1877830'), art: 'batman' },
+  { title: findTitle('tt14452776'), art: 'bear' },
+];
 
 function HeroSection() {
-  useEffect(() => {
-    AOS.init({
-      duration: 700,
-      once: true,
-    });
-  }, []);
+  const [index, setIndex] = useState(0);
+  const start = useRef(null);
+  const { title: movie, art } = slides[index];
+
+  function move(step) {
+    setIndex((current) => (current + step + slides.length) % slides.length);
+  }
+
+  function onSwipe(event) {
+    if (!start.current || event.changedTouches.length !== 1) return;
+    const touch = event.changedTouches[0];
+    const dx = touch.clientX - start.current.clientX;
+    const dy = touch.clientY - start.current.clientY;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 2) move(dx < 0 ? 1 : -1);
+  }
 
   return (
-    <section className="mt-6 max-w-7xl mx-auto px-5 flex flex-col gap-y-5 items-center lg:flex-row lg:justify-between">
-      <div
-        className="flex flex-col items-center lg:items-start gap-y-3 lg:gap-y-7 order-1 max-lg:order-2 lg:w-5/12 max-lg:max-w-[800px] text-center lg:text-start max-lg:pb-4"
-        data-aos="fade-right">
-        <h1 className="text-base xs:text-xl lg:text-start lg:text-2xl font-bold relative">
-          Your Gateway to Endless Entertainment
-          <img
-            src="underline.jpg"
-            alt="underline"
-            className="absolute left-0 -bottom-2 w-[380px] max-lg:max-w-[266px] h-2 max-lg:hidden select-none"
-          />
-        </h1>
-        <span className="text-xs xxs:text-sm xs:text-base lg:text-lg !leading-6 xs:!leading-7 lg:leading-8 text-slate-600">
-          Discover AminMovie, where you can enjoy a wide range of movies and
-          series anytime, anywhere. With an easy-to-use interface and
-          personalized recommendations, finding your next favorite is a breeze.
-        </span>
-        <div className="flex gap-x-5">
-          <a
-            href="#Movies"
-            className="flex items-center justify-center gap-x-1 bg-[#da47c2c2] max-w-[190px] max-xxs:text-sm max-vxs:text-xs text-center p-2 text-white rounded-full uppercase">
-            get watching
-            <i className="bi bi-arrow-bar-right text-xl pt-1"></i>
-          </a>
+    <section className={'hero ' + art} aria-roledescription="carousel" aria-label="Featured titles"
+      onTouchStart={(event) => { start.current = event.touches.length === 1 ? event.touches[0] : null; }}
+      onTouchEnd={onSwipe}>
+      <img className="scene" src={'/featured/' + art + '.webp'} alt="" />
+      <div className="wrap">
+        <div aria-live="polite" aria-atomic="true">
+          <h1>{movie.Title}</h1>
+          <Metadata movie={movie} />
+          <p>{movie.Plot}</p>
         </div>
-      </div>
-      <div
-        className="max-w-[550px] order-2 max-lg:order-1 max-lg:max-w-[450px]"
-        data-aos="fade-left">
-        <img src="hero.jpg" alt="movie" />
+        <div className="actions">
+          <Link className="button primary" to={'/MovieDetails?id=' + movie.imdbID} state={{ fromList: true }}>
+            View details <ArrowRight />
+          </Link>
+          <SaveButton movie={movie} />
+        </div>
+        <div className="controls">
+          <div className="indicators">
+            {slides.map(({ title }, i) => (
+              <button key={title.imdbID} aria-label={'Show ' + title.Title}
+                aria-current={index === i} onClick={() => setIndex(i)} />
+            ))}
+          </div>
+          <button aria-label="Previous title" onClick={() => move(-1)}><ChevronLeft /></button>
+          <button aria-label="Next title" onClick={() => move(1)}><ChevronRight /></button>
+        </div>
       </div>
     </section>
   );

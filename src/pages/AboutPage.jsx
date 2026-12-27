@@ -1,10 +1,20 @@
-import Menu from '../components/header/Menu';
+import { Link } from 'react-router-dom';
 
 function AboutPage() {
   return (
-    <div className="min-h-screen">
-      <Menu />
-    </div>
+    <article className="wrap page about">
+      <h1>About AminMovie</h1>
+      <p>Browse our picks or search for a title to see its story, cast and IMDb rating.
+        Open IMDb for more information about a film or series.</p>
+      <h2>Your watchlist</h2>
+      <p>Use the bookmark to save a title. Opening IMDb from a title page also adds it.
+        Your <Link to="/watchlist">watchlist</Link> stays in this browser on this device.</p>
+      <h2>Film data and artwork</h2>
+      <p>Online results come from <a href="https://www.omdbapi.com/">OMDb</a>.
+        Ratings in our selections are snapshots and may change.
+        Collection posters and selected backdrops come from <a href="https://www.themoviedb.org/">TMDB</a>.
+        AminMovie is not endorsed or certified by TMDB.</p>
+    </article>
   );
 }
 
