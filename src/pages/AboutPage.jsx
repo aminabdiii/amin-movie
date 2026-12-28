@@ -14,6 +14,10 @@ function AboutPage() {
         Ratings in our selections are snapshots and may change.
         Collection posters and selected backdrops come from <a href="https://www.themoviedb.org/">TMDB</a>.
         AminMovie is not endorsed or certified by TMDB.</p>
+      <h2>About the developer</h2>
+      <p>Hi, I’m <a href="https://aminabdi.vercel.app">Amin Abdi</a>, a software engineer.
+        I built AminMovie with React and React Router to bring movie search and a personal
+        watchlist together. <a href="https://aminabdi.vercel.app#contact">Get in touch</a>.</p>
     </article>
   );
 }
